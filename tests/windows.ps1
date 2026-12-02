@@ -25,10 +25,13 @@ $sample = (Resolve-Path 'tests/fixtures/photo.jpg').Path
 $copy = Join-Path $samples 'Été 漢字.jpg'
 Copy-Item $sample $copy
 $x = Clean $copy 'Keep'
-if ((& $tool -s3 -Artist $x) -ne 'Fixture private artist') { throw 'Camera retention failed.' }
+$check = Join-Path $samples 'verify-camera.jpg'
+Copy-Item -LiteralPath $x -Destination $check
+if ((& $tool -s3 -Artist $check) -ne 'Fixture private artist') { throw 'Camera retention failed.' }
 $y = Clean $copy 'Placeholder'
-if ($x -eq $y -or (& $tool -s3 -Model $y) -ne 'Generic Camera') { throw 'Placeholder or collision handling failed.' }
-if ((& $tool -s3 '-Orientation#' $y) -ne '6') { throw 'Orientation changed.' }
+Copy-Item -LiteralPath $y -Destination $check -Force
+if ($x -eq $y -or (& $tool -s3 -Model $check) -ne 'Generic Camera') { throw 'Placeholder or collision handling failed.' }
+if ((& $tool -s3 '-Orientation#' $check) -ne '6') { throw 'Orientation changed.' }
 $bad = Join-Path $samples 'invalid.png'
 [IO.File]::WriteAllText($bad,'invalid')
 & build/Probe.exe $tool $bad $samples
