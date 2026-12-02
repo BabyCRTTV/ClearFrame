@@ -1,8 +1,10 @@
 # ClearFrame
 
-An offline Windows app for inspecting and removing photo metadata, including AI-generation tags, camera details, GPS coordinates and embedded content credentials. Drop photos into the window, review what was found, then choose **Save clean copies**. ClearFrame writes to a folder you choose and adds a number if a name is already taken.
+Inspect photo metadata and save lossless copies on Windows, Android, or in your browser. ClearFrame removes camera details, GPS coordinates, AI-generation tags and embedded content credentials. Processing stays on your device.
 
-[Download the Windows x64 installer](https://github.com/BabyCRTTV/ClearFrame/releases/latest)
+**[Open the web cleaner](https://babycrttv.github.io/ClearFrame/)** · [Android APK](https://github.com/BabyCRTTV/ClearFrame/releases/download/android-v1.0.0/ClearFrame-Android.apk) · [Windows x64 installer](https://github.com/BabyCRTTV/ClearFrame/releases/download/v1.0.0/ClearFrame-Setup-x64.exe)
+
+Add your photos, review their metadata, then choose **Save clean copies**. On Windows, select an output folder. On Android, find your copies in **Downloads/ClearFrame**. The browser downloads one image or a ZIP for a batch.
 
 ## Image handling
 
