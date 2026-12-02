@@ -24,3 +24,11 @@ Requires x64 Windows 10 or 11 with .NET Framework 4.7.2 or later. The per-user i
 Run `./build.ps1` in PowerShell on Windows with NSIS 3 installed. It verifies the official ExifTool 13.64 archive against its pinned SHA-256 checksum and compiles the WinForms application using the Windows .NET Framework compiler. The release workflow tests the installer, launches the window, cleans sample images, tests uninstallation and scans the final package with Microsoft Defender before publishing.
 
 ExifTool is by Phil Harvey. The installer includes the upstream Windows distribution, its notices and the bundled Perl licenses. See [ExifTool](https://exiftool.org/) for the source and distribution details.
+
+## Android and browser
+
+[Use ClearFrame in your browser](https://babycrttv.github.io/ClearFrame/) or [download the Android APK](https://github.com/BabyCRTTV/ClearFrame/releases/download/android-v1.0.0/ClearFrame-Android.apk). Both use the same ExifTool version, camera options and encoded-image verification as the desktop application. The browser saves individual photos or a ZIP for batches. Android saves each verified photo to **Downloads/ClearFrame**.
+
+The Android app requires Android 10 or newer and a current Android System WebView. All application assets and the photo engine are packaged in the APK. The app requests no internet or broad storage permission. Its layout adjusts for narrow cover screens, tablets and unfolded devices.
+
+For the site, run `npm ci && npm run build && npm test` in `web` with Node 24. Serve `build/web` from the repository root. For Android, run `bash android/build.sh` with a JDK, Android SDK Platform 35 and Build Tools 35.0.0. Sign the aligned APK in `build/android` with the publisher's private release key. The Android CI smoke test uses a separate temporary test key. The browser engine is supplied by [exiftool-wasm](https://github.com/colorhythm/exiftool-wasm) and ZIP downloads by [fflate](https://github.com/101arrowz/fflate).

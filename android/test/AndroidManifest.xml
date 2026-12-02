@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.eightbittrade.clearframe.test">
+  <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+  <application android:label="ClearFrame integration test"/>
+  <instrumentation android:name=".Smoke" android:targetPackage="com.eightbittrade.clearframe"/>
+</manifest>

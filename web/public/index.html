@@ -1,0 +1,25 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f9f5"><meta name="description" content="Inspect and clean photo metadata locally. Save verified, lossless copies in their original format.">
+<title>ClearFrame · Photo metadata cleaner</title><link rel="icon" href="favicon.ico"><link rel="stylesheet" href="style.css">
+</head><body>
+<header><div class="wrap bar"><a class="brand" href="#main"><img src="icon.png" width="34" height="34" alt="">ClearFrame</a><nav><a href="#downloads">Downloads</a><a href="https://github.com/BabyCRTTV/ClearFrame">GitHub ↗</a></nav></div></header>
+<main id="main" class="wrap">
+<h1>Clean photo metadata<span>.</span></h1>
+<p class="lead">Inspect your photos, remove private details, and save lossless copies. Your photos stay on this device.</p>
+<div class="workspace">
+<section class="card photos"><div class="title"><h2>Photos</h2><button id="clear" class="quiet" disabled>Clear list</button></div>
+<div id="drop" class="drop"><div class="stack" aria-hidden="true"><img src="icon.png" alt=""></div>
+<strong>Drop photos here</strong><span>JPEG, PNG, WebP, AVIF or HEIC</span>
+<button id="add" class="primary">Add photos</button><input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.avif,.heic,.heif" multiple hidden>
+</div><ul id="queue" aria-label="Photo inspection results"></ul></section>
+<section class="card settings"><h2>Export settings</h2><label for="camera">Camera EXIF</label>
+<select id="camera"><option value="remove">Remove private fields</option><option value="keep">Keep camera details and GPS</option><option value="placeholder">Add placeholder camera (JPEG)</option></select>
+<p id="modehint">Removes GPS, camera identity, and timestamps. Keeps display orientation and color.</p>
+<div class="rule"></div><strong class="small">Output</strong><p>Original format. Each copy is checked against the source image data before saving.</p>
+<button id="save" class="primary wide" disabled>Save clean copies</button>
+<div id="result" aria-live="polite"></div></section></div>
+<p class="status" id="status" role="status">Ready to add photos.</p>
+<section id="downloads"><div><h2>Get ClearFrame</h2><p>Install the offline app on your device.</p></div><div class="downloadlinks"><a href="https://github.com/BabyCRTTV/ClearFrame/releases/download/v1.0.0/ClearFrame-Setup-x64.exe">Windows <small>.exe ↓</small></a><a href="https://github.com/BabyCRTTV/ClearFrame/releases/download/android-v1.0.0/ClearFrame-Android.apk">Android <small>.apk ↓</small></a></div></section>
+<footer><span>ClearFrame · 8BitTrade</span><a href="https://github.com/BabyCRTTV/ClearFrame#image-handling">Image handling ↗</a></footer>
+</main><script type="module" src="app.mjs"></script></body></html>
