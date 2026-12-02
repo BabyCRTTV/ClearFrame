@@ -68,5 +68,27 @@ jobs:
           & $scanner -Scan -ScanType 3 -File $dir -DisableRemediation
           if ($LASTEXITCODE) { throw 'Defender scan did not pass.' }
           "Microsoft Defender Antivirus reported no threats.`nEngine $($state.AMEngineVersion) | Intelligence $($state.AntivirusSignatureVersion)`n$($meta.file) SHA-256 $($meta.sha256)" | Set-Content Android-Defender-scan.txt
-          gh release upload $meta.tag Android-Defender-scan.txt --clobber
-          if ($LASTEXITCODE) { throw 'Could not attach scan record.' }
+          $draft = gh release view $meta.tag --json isDraft --jq .isDraft
+          if ($LASTEXITCODE) { throw 'Could not read release state.' }
+          if ($draft -eq 'true') {
+            gh release upload $meta.tag Android-Defender-scan.txt --clobber
+            if ($LASTEXITCODE) { throw 'Could not attach scan record.' }
+          }
+  publish:
+    needs: [verify, scan]
+    runs-on: ubuntu-latest
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Publish the verified Android release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(jq -r .tag releases/android.json)
+          expected=sha256:$(jq -r .sha256 releases/android.json)
+          actual=$(gh release view "$tag" --json assets --jq '.assets[] | select(.name=="ClearFrame-Android.apk") | .digest')
+          test "$actual" = "$expected"
+          if [ "$(gh release view "$tag" --json isDraft --jq .isDraft)" = true ]; then
+            gh release edit "$tag" --draft=false --latest=false
+          fi
+          test "$(gh release view "$tag" --json isDraft --jq .isDraft)" = false
