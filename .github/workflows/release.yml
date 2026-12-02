@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [VERSION]
+    paths: [VERSION, build.ps1, "src/**", "installer/**", "tests/**", ".github/workflows/release.yml"]
 permissions:
   contents: write
 jobs:
@@ -14,7 +14,7 @@ jobs:
       run:
         shell: pwsh
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Build Windows installer
         run: |
           if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
@@ -31,6 +31,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = (Get-Content VERSION -Raw).Trim()
+          gh release view "v$version" --json tagName 2>$null
+          if ($LASTEXITCODE -eq 0) { Write-Host "Version $version already published."; exit 0 }
           $hash = (Get-FileHash build/ClearFrame-Setup-x64.exe).Hash.ToLowerInvariant()
           "$hash  ClearFrame-Setup-x64.exe" | Set-Content build/SHA256SUMS.txt -Encoding ascii
           gh release create "v$version" build/ClearFrame-Setup-x64.exe build/SHA256SUMS.txt build/Defender-scan.txt --target $env:GITHUB_SHA --title "ClearFrame $version" --notes "Offline Windows x64 photo metadata cleaner. Download ClearFrame-Setup-x64.exe to install. The matching checksum and Microsoft Defender scan record are attached."

@@ -17,9 +17,9 @@ Rename-Item -LiteralPath "$engine/exiftool(-k).exe" -NewName 'exiftool.exe'
 
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $refs = '/r:System.dll','/r:System.Core.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll'
-& $csc /nologo /target:winexe /platform:x64 /optimize+ /win32manifest:src/app.manifest /win32icon:src/ClearFrame.ico /out:build/ClearFrame.exe @refs src/App.cs src/Metadata.cs
+& $csc /nologo /codepage:65001 /target:winexe /platform:x64 /optimize+ /win32manifest:src\app.manifest /win32icon:src\ClearFrame.ico /out:build\ClearFrame.exe @refs src\App.cs src\Metadata.cs
 if ($LASTEXITCODE) { throw 'Application compilation failed.' }
-& $csc /nologo /target:exe /out:build/Probe.exe @refs tests/Probe.cs src/Metadata.cs
+& $csc /nologo /codepage:65001 /target:exe /out:build\Probe.exe @refs tests\Probe.cs src\Metadata.cs
 if ($LASTEXITCODE) { throw 'Integration test compilation failed.' }
 # Remove only files installed by this package, including on uninstall from a custom test path.
 $entries = foreach ($f in Get-ChildItem $engine -File -Recurse) {
@@ -32,5 +32,5 @@ $entries += 'RMDir "$INSTDIR\engine"'
 $entries | Set-Content "$build/engine-uninstall.nsh" -Encoding UTF8
 $nsis = Get-Command makensis.exe -ErrorAction SilentlyContinue
 if ($nsis) { $compiler = $nsis.Source } else { $compiler = "${env:ProgramFiles(x86)}\NSIS\makensis.exe" }
-& $compiler /V2 installer/setup.nsi
+& $compiler /V2 installer\setup.nsi
 if ($LASTEXITCODE) { throw 'Installer compilation failed.' }
