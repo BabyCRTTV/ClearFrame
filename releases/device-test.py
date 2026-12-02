@@ -23,6 +23,9 @@ def locate(tree, labels):
                 return node
     return None
 
+def describe(tree):
+    return [(n.get('text'), n.get('content-desc'), n.get('resource-id')) for n in tree.iter('node') if n.get('text') or n.get('content-desc')]
+
 def tap(labels, scroll=False, limit=12):
     last=None
     for attempt in range(limit):
@@ -38,7 +41,7 @@ def tap(labels, scroll=False, limit=12):
             w,h=dims
             adb('shell','input','swipe',str(w//2),str(h*3//4),str(w//2),str(h//3),'300')
         time.sleep(.5)
-    raise RuntimeError('Missing control '+str(labels)+'; '+ET.tostring(last,encoding='unicode')[-6800:])
+    raise RuntimeError('Missing control '+str(labels)+'; '+str(describe(last)))
 
 adb('shell','wm','size','1080x1920')
 adb('shell','wm','density','320')
@@ -51,15 +54,13 @@ adb('push','tests/fixtures/photo.jpg',remote)
 adb('shell','am','broadcast','-a','android.intent.action.MEDIA_SCANNER_SCAN_FILE','-d','file://'+remote)
 adb('shell','am','start','-n','com.eightbittrade.clearframe/.MainActivity')
 tap(['add photos','add'],scroll=True,limit=22)
-time.sleep(1)
-tree=snapshot()
-if locate(tree,[source,'cf-picker-test']) is None:
-    if locate(tree,['show roots','show navigation drawer','open navigation drawer','roots_toolbar']) is not None:
-        tap(['show roots','show navigation drawer','open navigation drawer','roots_toolbar'])
-        tap(['downloads'])
-    else:
-        adb('shell','input','keyevent','82')
-tap([source,'cf-picker-test'])
+# DocumentsUI populates Recents asynchronously on a freshly booted emulator.
+try:
+    tap([source,'cf-picker-test'],limit=8)
+except RuntimeError:
+    tap(['show roots','show navigation drawer','open navigation drawer','roots_toolbar'])
+    tap(['downloads'])
+    tap([source,'cf-picker-test'])
 tree=snapshot()
 if locate(tree,['open','select']) is not None and 'documentsui' in ET.tostring(tree,encoding='unicode'):
     tap(['open','select'])
@@ -70,7 +71,7 @@ for attempt in range(100):
         break
     time.sleep(1)
 else:
-    raise RuntimeError('No exported image. '+ET.tostring(snapshot(),encoding='unicode')[-5800:])
+    raise RuntimeError('No exported image. '+str(describe(snapshot())))
 adb('pull',output,'device-clean.jpg')
 assert Path('device-clean.jpg').read_bytes()==Path('build/web-test/photo.jpg').read_bytes(), 'Device and verified browser outputs differ'
 print('Signed APK installed; native picker and offline export verified byte-for-byte.')
