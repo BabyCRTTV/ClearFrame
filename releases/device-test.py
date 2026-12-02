@@ -34,8 +34,11 @@ def tap(labels, scroll=False, limit=12):
         if n is not None:
             bounds=list(map(int,re.findall(r'\d+',n.get('bounds',''))))
             if len(bounds)==4 and bounds[2]>bounds[0] and bounds[3]>bounds[1] and n.get('enabled')=='true':
-                adb('shell','input','tap',str((bounds[0]+bounds[2])//2),str((bounds[1]+bounds[3])//2))
-                return
+                x,y=(bounds[0]+bounds[2])//2,(bounds[1]+bounds[3])//2
+                if 0<x<1080 and 48<y<1860:
+                    print('Tap', labels, bounds, flush=True)
+                    adb('shell','input','tap',str(x),str(y))
+                    return
         if scroll and attempt>2:
             dims=list(map(int,re.findall(r'\d+',adb('shell','wm','size'))))[-2:]
             w,h=dims
@@ -64,6 +67,11 @@ except RuntimeError:
 tree=snapshot()
 if locate(tree,['open','select']) is not None and 'documentsui' in ET.tostring(tree,encoding='unicode'):
     tap(['open','select'])
+# Scroll the export card into view. WebView accessibility sometimes reports
+# viewport-edge bounds for offscreen nodes before scrolling has settled.
+for _ in range(3):
+    adb('shell','input','swipe','540','1570','540','420','380')
+    time.sleep(.4)
 tap(['save clean copies','save'],scroll=True,limit=32)
 output='/sdcard/Download/ClearFrame/cf-picker-test-clean.jpg'
 for attempt in range(100):
