@@ -10,7 +10,7 @@ keytool -genkeypair -alias smoke -keystore "$out/test.p12" -storepass test-only 
 sign() { "$tools/apksigner" sign --ks "$out/test.p12" --ks-pass pass:test-only --out "$2" "$1"; }
 sign build/android/ClearFrame-unsigned.apk "$out/app.apk"
 "$tools/aapt2" link -I "$platform" --manifest android/test/AndroidManifest.xml -A "$out/assets" -o "$out/test-base.apk"
-javac -source 8 -target 8 -bootclasspath "$platform" -d "$out/classes" android/test/Smoke.java
+javac -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$out/classes" android/test/Smoke.java
 (cd "$out/classes" && zip -qr "$out/test.jar" .)
 "$tools/d8" --min-api 29 --lib "$platform" --output "$out/dex" "$out/test.jar"
 (cd "$out/dex" && zip -qj "$out/test-base.apk" classes.dex)
