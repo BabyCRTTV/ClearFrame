@@ -5,8 +5,16 @@ if (!$service) {
     if (!$feature.Success) { throw 'Microsoft Defender is unavailable on the build runner.' }
 }
 if ((Get-Service WinDefend).Status -ne 'Running') { Start-Service WinDefend }
-Update-MpSignature
+try { Update-MpSignature }
+catch {
+    Write-Warning "Default signature update failed. Retrying from Microsoft's protection center."
+    try { Update-MpSignature -UpdateSource MMPC }
+    catch { Write-Warning "Checking the age of the installed definitions." }
+}
 $status = Get-MpComputerStatus
+if (!$status.AntivirusSignatureLastUpdated -or $status.AntivirusSignatureAge -gt 2) {
+    throw 'Defender requires current security intelligence for release scans.'
+}
 if (!$status.AntivirusEnabled -or !$status.AntivirusSignatureVersion) { throw 'Microsoft Defender is unavailable.' }
 $scanner = Get-ChildItem "$env:ProgramData/Microsoft/Windows Defender/Platform/*/MpCmdRun.exe" -ErrorAction SilentlyContinue |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
