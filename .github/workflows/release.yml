@@ -1,0 +1,37 @@
+name: Windows release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [VERSION]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: windows-2022
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Windows installer
+        run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
+            choco install nsis -y --no-progress
+            if ($LASTEXITCODE) { throw "NSIS installation failed." }
+          }
+          ./build.ps1
+      - name: Install, test and uninstall
+        run: ./tests/windows.ps1
+      - name: Scan installer and payload with Microsoft Defender
+        run: ./tests/defender.ps1
+      - name: Publish verified installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          $hash = (Get-FileHash build/ClearFrame-Setup-x64.exe).Hash.ToLowerInvariant()
+          "$hash  ClearFrame-Setup-x64.exe" | Set-Content build/SHA256SUMS.txt -Encoding ascii
+          gh release create "v$version" build/ClearFrame-Setup-x64.exe build/SHA256SUMS.txt build/Defender-scan.txt --target $env:GITHUB_SHA --title "ClearFrame $version" --notes "Offline Windows x64 photo metadata cleaner. Download ClearFrame-Setup-x64.exe to install. The matching checksum and Microsoft Defender scan record are attached."
+          if ($LASTEXITCODE) { throw 'Release publication failed.' }
