@@ -18,7 +18,7 @@ javac -source 8 -target 8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar
 sign "$out/test-aligned.apk" "$out/test.apk"
 adb install "$out/app.apk"
 adb install "$out/test.apk"
-adb shell am instrument -w com.eightbittrade.clearframe.test/.Smoke | tee "$out/log.txt"
+adb shell am instrument -w -r com.eightbittrade.clearframe.test/.Smoke | tee "$out/log.txt"
 grep -q 'INSTRUMENTATION_CODE: -1' "$out/log.txt"
 for ext in jpg heic; do
   adb pull "/sdcard/Download/ClearFrame/photo-clean.$ext" "$out/photo-clean.$ext"
