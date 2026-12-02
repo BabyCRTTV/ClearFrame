@@ -9,9 +9,9 @@ def adb(*args, check=True):
     return subprocess.run(['adb',*args],check=check,capture_output=True,text=True).stdout
 
 def snapshot():
-    adb('shell','uiautomator','dump','/sdcard/clearframe-window.xml',check=False)
+    adb('shell','uiautomator','dump','/data/local/tmp/clearframe-window.xml',check=False)
     try:
-        return ET.fromstring(adb('shell','cat','/sdcard/clearframe-window.xml'))
+        return ET.fromstring(adb('shell','cat','/data/local/tmp/clearframe-window.xml',check=False))
     except ET.ParseError:
         return ET.Element('empty')
 
@@ -40,6 +40,8 @@ def tap(labels, scroll=False, limit=12):
         time.sleep(.5)
     raise RuntimeError('Missing control '+str(labels)+'; '+ET.tostring(last,encoding='unicode')[-6800:])
 
+adb('shell','wm','size','1080x1920')
+adb('shell','wm','density','320')
 adb('install','-r','ClearFrame-Android.apk')
 adb('shell','svc','wifi','disable')
 adb('shell','svc','data','disable')
@@ -48,7 +50,7 @@ remote='/sdcard/Download/'+source
 adb('push','tests/fixtures/photo.jpg',remote)
 adb('shell','am','broadcast','-a','android.intent.action.MEDIA_SCANNER_SCAN_FILE','-d','file://'+remote)
 adb('shell','am','start','-n','com.eightbittrade.clearframe/.MainActivity')
-tap(['add photos','add'])
+tap(['add photos','add'],scroll=True,limit=22)
 time.sleep(1)
 tree=snapshot()
 if locate(tree,[source,'cf-picker-test']) is None:
