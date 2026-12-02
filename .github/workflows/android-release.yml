@@ -7,6 +7,8 @@ on:
 permissions: {contents: read}
 jobs:
   verify:
+    # GitHub requires write access to read an unpublished draft release.
+    permissions: {contents: write}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
