@@ -21,6 +21,8 @@ $refs = '/r:System.dll','/r:System.Core.dll','/r:System.Windows.Forms.dll','/r:S
 if ($LASTEXITCODE) { throw 'Application compilation failed.' }
 & $csc /nologo /codepage:65001 /target:exe /out:build\Probe.exe @refs tests\Probe.cs src\Metadata.cs
 if ($LASTEXITCODE) { throw 'Integration test compilation failed.' }
+& $csc /nologo /codepage:65001 /target:exe /out:build\UiSmoke.exe @refs tests\UiSmoke.cs
+if ($LASTEXITCODE) { throw 'UI test compilation failed.' }
 # Remove only files installed by this package, including on uninstall from a custom test path.
 $entries = foreach ($f in Get-ChildItem $engine -File -Recurse) {
     'Delete "$INSTDIR\engine' + $f.FullName.Substring($engine.Length) + '"'

@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Build Windows installer
+        id: build
         run: |
           if (!(Test-Path "${env:ProgramFiles(x86)}\NSIS\makensis.exe")) {
             choco install nsis -y --no-progress
@@ -25,6 +26,7 @@ jobs:
       - name: Install, test and uninstall
         run: ./tests/windows.ps1
       - name: Scan installer and payload with Microsoft Defender
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: ./tests/defender.ps1
       - name: Publish verified installer
         env:
