@@ -1,0 +1,58 @@
+name: Verify Android release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['releases/android.json', '.github/workflows/android-release.yml']
+permissions: {contents: read}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - name: Verify public browser and signed APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(jq -r .tag releases/android.json)
+          gh release download "$tag" -p ClearFrame-Android.apk
+          echo "$(jq -r .sha256 releases/android.json)  ClearFrame-Android.apk" | sha256sum -c -
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs ClearFrame-Android.apk | tee cert.txt
+          grep -F "Signer #1 certificate SHA-256 digest: $(jq -r .certificateSha256 releases/android.json)" cert.txt
+          (cd web && npm ci --ignore-scripts && npm run build && npm test)
+          unzip -q ClearFrame-Android.apk 'assets/*' -d "$RUNNER_TEMP/dist"
+          diff -qr build/web "$RUNNER_TEMP/dist/assets"
+          node web/browser-test.mjs https://babycrttv.github.io/ClearFrame/
+  scan:
+    runs-on: windows-2022
+    permissions: {contents: write}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Scan APK and expanded payload
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $meta = Get-Content releases/android.json -Raw | ConvertFrom-Json
+          $dir = Join-Path $env:TEMP ('ClearFrame-' + [guid]::NewGuid())
+          New-Item $dir -ItemType Directory | Out-Null
+          gh release download $meta.tag -p $meta.file -D $dir
+          if ($LASTEXITCODE) { throw 'Could not download release.' }
+          $apk = Join-Path $dir $meta.file
+          if ((Get-FileHash $apk).Hash -ne $meta.sha256) { throw 'APK hash mismatch.' }
+          [System.IO.Compression.ZipFile]::ExtractToDirectory($apk,"$dir/expanded")
+          if (!(Get-Service WinDefend -ErrorAction SilentlyContinue)) { Install-WindowsFeature Windows-Defender }
+          if ((Get-Service WinDefend).Status -ne 'Running') { Start-Service WinDefend }
+          try { Update-MpSignature } catch { try { Update-MpSignature -UpdateSource MMPC } catch { Write-Warning 'Checking installed security intelligence.' } }
+          $state = Get-MpComputerStatus
+          if (!$state.AntivirusEnabled -or !$state.AntivirusSignatureVersion -or $state.AntivirusSignatureAge -gt 2) { throw 'Current Defender signatures unavailable.' }
+          $scanner = Get-ChildItem "$env:ProgramData/Microsoft/Windows Defender/Platform/*/MpCmdRun.exe" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty FullName
+          if (!$scanner) { $scanner = "$env:ProgramFiles/Windows Defender/MpCmdRun.exe" }
+          & $scanner -Scan -ScanType 3 -File $dir -DisableRemediation
+          if ($LASTEXITCODE) { throw 'Defender scan did not pass.' }
+          "Microsoft Defender Antivirus reported no threats.`nEngine $($state.AMEngineVersion) | Intelligence $($state.AntivirusSignatureVersion)`n$($meta.file) SHA-256 $($meta.sha256)" | Set-Content Android-Defender-scan.txt
+          gh release upload $meta.tag Android-Defender-scan.txt --clobber
+          if ($LASTEXITCODE) { throw 'Could not attach scan record.' }
