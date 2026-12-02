@@ -36,7 +36,7 @@ $bad = Join-Path $samples 'invalid.png'
 [IO.File]::WriteAllText($bad,'invalid')
 & build/Probe.exe $tool $bad $samples
 if ($LASTEXITCODE -eq 0 -or (Test-Path "$samples/invalid-clean.png")) { throw 'Invalid input was accepted.' }
-$gui = Start-Process (Resolve-Path 'build/UiSmoke.exe') -ArgumentList ('"' + "$install/ClearFrame.exe" + '"') -NoNewWindow -PassThru
+$gui = Start-Process (Resolve-Path 'build/UiSmoke.exe') -ArgumentList ('"{0}" "{1}" "{2}"' -f "$install/ClearFrame.exe",$sample,$samples) -NoNewWindow -PassThru
 if (!$gui.WaitForExit(30000)) { $gui.Kill(); throw 'Window startup timed out.' }
 if ($gui.ExitCode -ne 0) { throw 'Installed window startup failed.' }
 $uninstaller = Join-Path $install 'Uninstall.exe'

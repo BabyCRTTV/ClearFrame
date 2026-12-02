@@ -30,7 +30,7 @@ namespace ClearFrame
         readonly Label status = new Label(), hint = new Label();
         readonly Button add = new Button(), clear = new Button(), clean = new Button(), open = new Button();
         readonly ComboBox camera = new ComboBox();
-        readonly Engine engine = new Engine(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "engine", "exiftool.exe"));
+        readonly Engine engine = new Engine(Path.Combine(Path.GetDirectoryName(typeof(MainWindow).Assembly.Location), "engine", "exiftool.exe"));
         readonly Color ink = Color.FromArgb(28, 42, 50), teal = Color.FromArgb(15, 101, 92);
         string lastFolder;
         bool busy;
