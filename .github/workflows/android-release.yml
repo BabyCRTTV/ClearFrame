@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['releases/android.json', '.github/workflows/android-release.yml']
+    paths: ['releases/android.json', 'releases/device-test.py', '.github/workflows/android-release.yml']
 permissions: {contents: read}
 jobs:
   verify:
@@ -27,6 +27,18 @@ jobs:
           unzip -q ClearFrame-Android.apk 'assets/*' -d "$RUNNER_TEMP/dist"
           diff -qr build/web "$RUNNER_TEMP/dist/assets"
           node web/browser-test.mjs https://babycrttv.github.io/ClearFrame/
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Test signed APK with Android's file picker offline
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          script: python3 releases/device-test.py
   scan:
     runs-on: windows-2022
     permissions: {contents: write}
