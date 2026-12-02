@@ -19,7 +19,7 @@ def locate(tree, labels):
     for node in tree.iter('node'):
         for attr in ('text','content-desc','resource-id'):
             value=node.get(attr,'').lower()
-            if any(value == label or value.endswith('/'+label) for label in labels):
+            if any(value == label or value.endswith('/'+label) or value.startswith(label+', ') for label in labels):
                 return node
     return None
 

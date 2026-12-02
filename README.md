@@ -13,7 +13,7 @@ Add your photos, review their metadata, then choose **Save clean copies**. On Wi
 | JPEG, PNG, WebP, AVIF, HEIC / HEIF | Same format, without re-encoding |
 | Animated PNG and WebP | Original animation and timing |
 
-The default removes EXIF private fields, XMP, IPTC, Photoshop metadata, JUMBF (including C2PA), comments and custom PNG text. Display-related information such as orientation and color profiles is retained. The camera menu can preserve original EXIF (including GPS) or add clearly marked placeholder camera details to JPEGs. Double-click an inspected photo to see detected fields.
+The default removes EXIF private fields, XMP, IPTC, Photoshop metadata, JUMBF (including C2PA), comments and custom PNG text. Display-related information such as orientation and color profiles is retained. The camera menu can preserve original EXIF (including GPS) or add clearly marked placeholder camera details to JPEGs. Select a photo name to see its detected fields in the browser or Android app. On Windows, double-click the photo.
 
 Each save compares a SHA-256 hash of encoded image data before and after cleaning. Unsupported structures and compound JPEGs with linked HDR gain maps are skipped when ClearFrame cannot guarantee the result. Visible watermarks, pixel-level signals and a platform’s own labeling decisions are outside the scope of file metadata cleaning.
 
